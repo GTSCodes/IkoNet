@@ -18,4 +18,4 @@ from io import BytesIO      # In memory bytes buffer
 
 # img = Image.open(BytesIO(img_bytes))
 
-#img.show()
+# img.show()

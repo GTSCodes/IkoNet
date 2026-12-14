@@ -1,22 +1,24 @@
 from data_cleaner import CleanDataset
 from database import Dataframe_to_Database
 
-data = CleanDataset("ArtwoRk", ["title","artist_slug","year","image_url","rights_uri"])
+# artwork_data = CleanDataset(["title","artist_slug","year","image_url","rights_uri"])
 
-df = data.load_dataset("data/artworks.csv")
+event_data = CleanDataset(["biblical_themes", "scene_slugs", "medium", "biblical_characters"])
 
-df = data.clean_dataframe(df)
+df = event_data.load_dataset("data/artworks.csv")
+
+df = event_data.clean_dataframe(df)
+
+print(df)
 
 # df.to_csv("artw.csv")
 
-artwork_database = Dataframe_to_Database()
+events_database = Dataframe_to_Database()
 
-# artwork_database.drop_table("artwork")
+events_database.check_open()
 
-artwork_database.create_artwork(df)
+events_database.create_events(df)
 
-artwork_database.check_open()
+events_database.close_connection()
 
-artwork_database.close_connection()
-
-artwork_database.check_open()
+events_database.check_open()
