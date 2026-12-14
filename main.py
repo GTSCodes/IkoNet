@@ -9,13 +9,16 @@ df = event_data.load_dataset("data/artworks.csv")
 
 df = event_data.clean_dataframe(df)
 
-print(df)
+#print(df)
 
 # df.to_csv("artw.csv")
 
 events_database = Dataframe_to_Database()
 
 events_database.check_open()
+events_database.drop_table("events")
+events_database.drop_table("artwork_events")
+events_database.create_artwork_events()
 
 events_database.create_events(df)
 

@@ -63,6 +63,23 @@ class Dataframe_to_Database():
         dataframe.to_sql('events', self.conn, if_exists='append', index=False)
 
         self.rename_table(dataframe, name="events")
+
+    def create_artwork_events(self):
+        self.cursor.execute(f"""CREATE TABLE IF NOT EXISTS artwork_events(
+                    artworkID INTEGER,
+                    eventID INTEGER,
+                    confidence FLOAT,
+                    PRIMARY KEY (artworkID, eventID),
+                    FOREIGN KEY (artworkID) REFERENCES artwork (artworkID)
+                        ON DELETE CASCADE
+                        ON UPDATE CASCADE,
+                    FOREIGN KEY (eventID) REFERENCES events (eventID)
+                        ON DELETE CASCADE
+                        ON UPDATE CASCADE
+                    );  
+                """)
+
+        self.conn.commit()
         
     def rename_table(self, dataframe, name, rename_columns=None):
         properties = dataframe.columns
