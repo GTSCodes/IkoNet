@@ -3,6 +3,10 @@ import sqlite3 as sql3
 from sqlalchemy import create_engine
 
 class Dataframe_to_Database():
+    """
+    Adds the cleaned dataset to the IkoNet database for ML.
+    Assumes datframe is already cleaned, if not refer to the database.py script
+    """
     def __init__(self):
         self.conn = sql3.connect('IkoNet.db')
         self.cursor = self.conn.cursor()
