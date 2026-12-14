@@ -1,0 +1,47 @@
+import sqlite3 as sql3
+
+from sqlalchemy import create_engine
+
+class Dataframe_to_Database():
+    def __init__(self):
+        self.conn = sql3.connect('IkoNet.db')
+        self.cursor = self.conn.cursor()
+
+    def close_connection(self):
+        self.conn.close()
+
+    def create_artwork(self, dataframe):
+        properties = dataframe.columns
+        if len(properties) != 5:
+            raise ValueError("Columns are not equal amounts.")
+        self.cursor.execute(f"""CREATE TABLE IF NOT EXISTS artwork (
+                    artworkID INTEGER PRIMARY KEY,
+                    "{properties[0]}" TEXT NOT NULL,
+                    "{properties[1]}" TEXT,
+                    "{properties[2]}" TEXT,
+                    "{properties[3]}" TEXT,
+                    "{properties[4]}" TEXT
+                    ) 
+                """)
+
+        self.conn.commit()
+
+        dataframe.to_sql('artwork', self.conn, if_exists='append', index=False)  
+
+    def rename_artwork(self, dataframe, rename_columns):
+        properties = dataframe.columns
+        artwork_properties = ["title", "artist", "date", "image_path", "rights"]
+        rename_columns = [col if col in rename_columns else None for col in properties]
+
+        for index, col in enumerate(rename_columns):
+            if col != None:
+                self.cursor.execute(f"ALTER TABLE artwork RENAME {col} to {artwork_properties[index]}")
+
+        self.conn.commit()
+
+    def drop_table(self, name):
+        self.cursor.execute(f"DROP TABLE IF EXISTS {name}")
+        self.conn.commit()
+
+        
+                
