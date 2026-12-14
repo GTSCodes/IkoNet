@@ -28,13 +28,16 @@ class Dataframe_to_Database():
 
         dataframe.to_sql('artwork', self.conn, if_exists='append', index=False)  
 
-    def rename_artwork(self, dataframe, rename_columns):
+        self.rename_artwork(dataframe)
+        
+    def rename_artwork(self, dataframe, rename_columns=None):
         properties = dataframe.columns
         artwork_properties = ["title", "artist", "date", "image_path", "rights"]
-        rename_columns = [col if col in rename_columns else None for col in properties]
+        if rename_columns != None:
+            properties = [col if col in rename_columns else None for col in properties]
 
-        for index, col in enumerate(rename_columns):
-            if col != None:
+        for index, col in enumerate(properties):
+            if col != artwork_properties[index]:
                 self.cursor.execute(f"ALTER TABLE artwork RENAME {col} to {artwork_properties[index]}")
 
         self.conn.commit()
@@ -42,6 +45,13 @@ class Dataframe_to_Database():
     def drop_table(self, name):
         self.cursor.execute(f"DROP TABLE IF EXISTS {name}")
         self.conn.commit()
+
+    def check_open(self):
+        try:
+            self.conn.execute("SELECT 1")
+            print("Connection is open")
+        except sql3.ProgrammingError:
+            print("Conection check failed")
 
         
                 
