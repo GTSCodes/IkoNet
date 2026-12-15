@@ -42,12 +42,23 @@ length = len(df)
 artworkID = [num + 1 for num in range (length)]
 df["artworkID"] = artworkID
 
-# print(df)
+# # print(df)
 
-# n = 560
+n = 107
 
-# view.view_image(df, n, name=f"{n}", print_column="scene_slugs")
+view.view_image(df, n, name=f"{n}", print_column="scene_slugs")
 
-event = "judgment"
+# conn = sql3.connect("IkoNet.db")
 
-view.save_event_images(df, f"{event}", event_col="scene_slugs", image_col="image_url", folder=f"{event}_Labels")
+# cursor = conn.cursor()
+
+# cursor.execute("DROP TABLE artworks_dataset_w_pk;")
+
+# df.to_sql("artworks_dataset", conn, if_exists='replace', index=False)
+# # event = "judgment"
+
+
+
+# conn.close()
+
+# view.save_event_images(df, f"{event}", event_col="scene_slugs", image_col="image_url", folder=f"{event}_Labels")
