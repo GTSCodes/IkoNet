@@ -23,7 +23,7 @@ class Dataframe_to_Database():
         if name == "artwork":
             return ["title", "artist", "date", "image_path", "rights"]
         elif name == "events":
-            return ["theme", "event", "description", "characters"]
+            return ["event"]
 
     def create_artwork(self, dataframe):
         properties = dataframe.columns
@@ -47,14 +47,11 @@ class Dataframe_to_Database():
 
     def create_events(self, dataframe):
         properties = dataframe.columns
-        if not(self.check_columns(properties, 4)):
+        if not(self.check_columns(properties, 1)):
             raise ValueError("Columns are not equal amounts.")
         self.cursor.execute(f"""CREATE TABLE IF NOT EXISTS events(
                     eventID INTEGER PRIMARY KEY,
-                    "{properties[0]}" TEXT,
-                    "{properties[1]}" TEXT,
-                    "{properties[2]}" TEXT,
-                    "{properties[3]}" TEXT
+                    "{properties[0]}" TEXT
                     )
                 """)
 
@@ -63,6 +60,33 @@ class Dataframe_to_Database():
         dataframe.to_sql('events', self.conn, if_exists='append', index=False)
 
         self.rename_table(dataframe, name="events")
+
+        self.cursor.execute(f"""DELETE FROM events
+                                WHERE eventID NOT IN (
+                                SELECT MIN(eventID)
+                                FROM events
+                                GROUP BY event
+                                )
+                            """)
+
+        self.cursor.execute("DELETE FROM events WHERE event IS NULL")
+
+        self.cursor.execute("""UPDATE events
+                                SET eventID = -numbered.rn
+                                FROM (
+                                    SELECT
+                                        eventID AS old_id,
+                                        ROW_NUMBER() OVER (ORDER BY eventID ASC) AS rn
+                                    FROM events
+                                ) AS numbered
+                                WHERE events.eventID = numbered.old_id;""")
+
+        self.cursor.execute("""UPDATE events
+                                SET eventID = -eventID;""")
+
+        
+
+        self.conn.commit()
 
     def create_artwork_events(self):
         self.cursor.execute(f"""CREATE TABLE IF NOT EXISTS artwork_events(
@@ -78,6 +102,16 @@ class Dataframe_to_Database():
                         ON UPDATE CASCADE
                     );  
                 """)
+
+        self.cursor.execute("""
+            INSERT OR IGNORE INTO artwork_events (artworkID, eventID)
+            SELECT DISTINCT a.artworkID, e.eventID
+            FROM artwork AS a
+            JOIN artworks_dataset AS d
+                ON a.title = d.title
+            JOIN events AS e
+                ON d.scene_slugs = e.event;
+        """)
 
         self.conn.commit()
         
@@ -104,5 +138,11 @@ class Dataframe_to_Database():
         except sql3.ProgrammingError:
             print("Conection check failed")
 
-        
-                
+
+
+def createStagingTable(df, csv, option='replace'):
+    conn = sql3.connect("IkoNet.db")
+
+    df.to_sql(csv, conn, if_exists=option, index=False)
+
+    conn.close()                

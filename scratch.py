@@ -1,7 +1,8 @@
 from data_cleaner import CleanDataset
 from database import Dataframe_to_Database
+import sqlite3 as sql3
 
-data = CleanDataset("ArtwoRk", ["title","artist_slug","year","image_url","rights_uri"])
+data = CleanDataset(["title","artist_slug","year","image_url","rights_uri"])
 
 df = data.load_dataset("data/artworks.csv")
 
@@ -20,3 +21,11 @@ artwork_database.check_open()
 artwork_database.close_connection()
 
 artwork_database.check_open()
+
+# conn = sql3.connect("IkoNet.db")
+
+# cursor = conn.cursor()
+
+# df.to_sql('artworks_dataset', conn, if_exists='replace', index=False)
+
+# conn.close()
