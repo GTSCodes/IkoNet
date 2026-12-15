@@ -3,6 +3,7 @@ from database import Dataframe_to_Database
 import sqlite3 as sql3
 import image_viewer as view
 import pandas as pd
+from sqlalchemy import create_engine
 
 # artwork_data = CleanDataset(["title","artist_slug","year","image_url","rights_uri"])
 
@@ -35,9 +36,18 @@ import pandas as pd
 
 # events_database.check_open()
 
+db = create_engine("sqlite:///IkoNet.db")
+df = pd.read_sql_table("artworks_dataset", db)
+length = len(df)
+artworkID = [num + 1 for num in range (length)]
+df["artworkID"] = artworkID
 
-df = pd.read_csv("data/artworks.csv")
+# print(df)
 
-n = 560
+# n = 560
 
-view.view_image(df, n, name=f"{n}", print_column="scene_slugs")
+# view.view_image(df, n, name=f"{n}", print_column="scene_slugs")
+
+event = "judgment"
+
+view.save_event_images(df, f"{event}", event_col="scene_slugs", image_col="image_url", folder=f"{event}_Labels")
