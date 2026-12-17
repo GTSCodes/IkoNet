@@ -44,7 +44,7 @@ df["artworkID"] = artworkID
 
 # # print(df)
 
-n = 107
+n = 15
 
 view.view_image(df, n, name=f"{n}", print_column="scene_slugs")
 
