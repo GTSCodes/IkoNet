@@ -1,0 +1,9 @@
+# Virtual environment
+IkoNenv/
+
+# Downloaded artwork images
+/data/IkoNet_Images/
+
+# Python bytecode
+__pycache__/
+*.pyc

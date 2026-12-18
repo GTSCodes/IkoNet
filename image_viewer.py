@@ -3,17 +3,18 @@ import pandas as pd
 import urllib.request
 from io import BytesIO      # In memory bytes buffer
 from pathlib import Path
+import requests
 
-def convert(img_url):
-    img_req = urllib.request.Request(
-            img_url, 
-            headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"}
-        )
-    
-    with urllib.request.urlopen(img_req) as response:
-        img_bytes = response.read()
+# Allow ultra-high-resolution scans
+Image.MAX_IMAGE_PIXELS = None
 
-    img = Image.open(BytesIO(img_bytes))
+def convert(image_url): 
+    headers = {"User-Agent": "IkoNet/1.0 (kieron.andrews123@gmail.com)"}
+    image_response = requests.get(image_url, headers=headers, timeout=(10, 30))
+    image_response.raise_for_status()
+    image_bytes = image_response.content
+
+    img = Image.open(BytesIO(image_bytes))
 
     return img
 

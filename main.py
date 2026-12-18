@@ -5,6 +5,7 @@ import image_viewer as view
 import pandas as pd
 from sqlalchemy import create_engine
 
+import image_downloader as dwnl
 # artwork_data = CleanDataset(["title","artist_slug","year","image_url","rights_uri"])
 
 # event_data = CleanDataset(["scene_slugs"])
@@ -37,16 +38,11 @@ from sqlalchemy import create_engine
 # events_database.check_open()
 
 db = create_engine("sqlite:///IkoNet.db")
-df = pd.read_sql_table("artworks_dataset", db)
-length = len(df)
-artworkID = [num + 1 for num in range (length)]
-df["artworkID"] = artworkID
+df = pd.read_sql_table("artwork", db)
+
+dwnl.download_all_locally(df, "image_path")
 
 # # print(df)
-
-n = 15
-
-view.view_image(df, n, name=f"{n}", print_column="scene_slugs")
 
 # conn = sql3.connect("IkoNet.db")
 

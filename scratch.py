@@ -21,10 +21,20 @@ import image_downloader as dwnl
 
 # url = "https://iiif.micr.io/PznRK/full/max/0/default.jpg"
 
-# headers = {"User-Agent": "IkoNet/1.0 (kieron.andrews123@gmail.com)"}
+headers = {"User-Agent": "IkoNet/1.0 (kieron.andrews123@gmail.com)"}
 
+test_url = "https://commons.wikimedia.org/wiki/Special:FilePath/Blake%20ancient%20of%20days.jpg"
+# db = create_engine("sqlite:///IkoNet.db")
+# df = pd.read_sql_table("artwork", db)
+# df = df[0:7]
 
-db = create_engine("sqlite:///IkoNet.db")
-df = pd.read_sql_table("artworks_dataset", db)
+# dwnl.download_all_locally(df, "image_path")
 
-dwnl.download_all_locally(df, "image_url")
+response = requests.get(test_url, headers=headers)
+
+print("Status Code:", response.status_code)
+print("Retry-After Header:", response.headers.get("Retry-After"))
+print("All Rate-Limit Headers:", {
+    k: v for k, v in response.headers.items() 
+    if "retry" in k.lower() or "rate" in k.lower()
+})
